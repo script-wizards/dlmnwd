@@ -28,7 +28,9 @@ export function reflowColumns(page: string): string {
       break;
     }
   }
-  if (gutter < 0) return page; // single column
+  // No clean gutter: emulated prose can overrun it, so cut each line at the gap
+  // nearest it instead (a single-column page comes back whole).
+  if (gutter < 0) return splitProseColumns(page).join("\n");
 
   // gutter column itself is blank, so drop it: left keeps [0, gutter), right [gutter+1, ).
   const left = lines.map((l) => l.slice(0, gutter).replace(/\s+$/, "")).join("\n");

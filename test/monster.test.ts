@@ -109,33 +109,33 @@ test("captures the flavour subtitle, joining multiple lines; none for a sub-bloc
 // Compact animal-appendix layout: the special precedes the Hoard detail, two
 // creatures share a column, and the next name carries a comma.
 const appendixPage = [
-  "TESTANT, GIANT",
-  "Giant invented ants for testing.",
+  "TESTMITE, GIANT",
+  "Oversized invented mites for testing.",
   "Medium Bug—Animal Intelligence—Neutral",
-  "Level 4 AC 16 HP 4d8 (21) Saves D7 R6 H8 B5 S9",
-  "Att Bite (+3, 2d6) Speed 55 Morale 7 (11 in melee)",
-  "XP 85 Enc 3d4 Hoard Gold or crystals (see below)",
-  "Morale: Frenzied attackers. Will not be cowed.",
-  "Hoard: 30% chance of gold nuggets",
-  "or grit, dug from the warren.",
+  "Level 3 AC 14 HP 3d8 (14) Saves D7 R6 H8 B5 S9",
+  "Att Pinch (+2, 1d10) Speed 35 Morale 6 (10 when cornered)",
+  "XP 45 Enc 2d4 Hoard Lint or buttons (see below)",
+  "Morale: Skittish testers. Flee from lamplight.",
+  "Hoard: 20% chance of lost buttons",
+  "or lint, packed into the nest.",
   "",
-  "TESTBAT, GIANT",
-  "Black-furred invented bats.",
+  "TESTMOTH, GIANT",
+  "Pale-winged invented moths.",
   "Small Animal—Animal Intelligence—Neutral",
-  "Level 2 AC 13 HP 2d8 (11) Saves D3 R2 H4 B6 S5",
-  "Att Bite (+1, 1d4) Speed 15 Fly 55 Morale 8 XP 25 Enc 1d10",
+  "Level 1 AC 12 HP 1d8 (5) Saves D3 R2 H4 B6 S5",
+  "Att Flutter (+0, 1d3) Speed 5 Fly 45 Morale 7 XP 10 Enc 1d12",
 ].join("\n");
 
 test("appendix entry: special before Hoard, no bleed into the next creature", () => {
   const monsters = parseMonsters([appendixPage]);
-  expect(monsters.map((m) => m.id)).toEqual(["testant-giant", "testbat-giant"]);
+  expect(monsters.map((m) => m.id)).toEqual(["testmite-giant", "testmoth-giant"]);
 
-  const ant = monsters[0];
-  expect(ant.name).toBe("Testant, Giant");
-  expect(ant.attacks).toBe("Bite (+3, 2d6)");
-  expect(ant.numberAppearing).toBe("3d4");
+  const mite = monsters[0];
+  expect(mite.name).toBe("Testmite, Giant");
+  expect(mite.attacks).toBe("Pinch (+2, 1d10)");
+  expect(mite.numberAppearing).toBe("2d4");
   // Only the real ability — not the Hoard continuation, not the next entry.
-  expect(ant.special).toEqual(["Morale: Frenzied attackers. Will not be cowed."]);
+  expect(mite.special).toEqual(["Morale: Skittish testers. Flee from lamplight."]);
 });
 
 // Side-by-side two-column appendix: two creatures share every physical line,

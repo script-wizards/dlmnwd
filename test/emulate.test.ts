@@ -48,3 +48,25 @@ test("clusters items into lines by baseline y", () => {
   const out = layoutPage([item("top", 0, 100), item("bottom", 0, 80)]);
   expect(out.split("\n")).toEqual(["top", "bottom"]);
 });
+
+// A heading-size run, as upcaseHeadingRuns marks it.
+const big = (str: string, x: number, width: number) => ({
+  str,
+  x,
+  y: 100,
+  width,
+  height: 19,
+  heading: true,
+});
+test("joins a heading split into runs with single spaces", () => {
+  // Older builds' small-caps headings arrive as several wide-glyph runs; column
+  // catch-up must not pad the space between their words.
+  const out = layoutPage([
+    big("FEN", 0, 30),
+    big("D", 30, 14),
+    { str: " ", x: 44, y: 100, width: 0.2, height: 0 },
+    big("LAMP", 48, 50),
+    item("invented body text", 0, 80),
+  ]);
+  expect(out.split("\n")[0]).toBe("FEND LAMP");
+});

@@ -3,6 +3,7 @@ import { mkdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ParsedClass } from "./parse/class.ts";
+import { EXTRACTOR_VERSION } from "./pdf/extract.ts";
 import type { ParsedKindred } from "./parse/kindred.ts";
 import type { Hex, Monster } from "./schema.ts";
 
@@ -41,6 +42,10 @@ export function migrate(db: Database): void {
   db.run(`CREATE TABLE IF NOT EXISTS sources (
     book TEXT PRIMARY KEY, path TEXT NOT NULL, size INTEGER, mtime REAL, built_at TEXT
   )`);
+  const sourceCols = db.query("PRAGMA table_info(sources)").all() as { name: string }[];
+  if (!sourceCols.some((c) => c.name === "extractor")) {
+    db.run("ALTER TABLE sources ADD COLUMN extractor INTEGER");
+  }
   db.run(`CREATE TABLE IF NOT EXISTS pages (
     book TEXT NOT NULL, page INTEGER NOT NULL, text TEXT NOT NULL,
     PRIMARY KEY (book, page)
@@ -75,22 +80,29 @@ export function migrate(db: Database): void {
   )`);
 }
 
-/** True when the stored index matches the PDF currently on disk. */
+/** True when the stored index matches the PDF currently on disk and was built
+ *  by the current extractor. */
 export function isFresh(db: Database, book: string, path: string): boolean {
   const st = statSync(path);
-  const row = db.query("SELECT size, mtime FROM sources WHERE book = ?").get(book) as {
+  const row = db.query("SELECT size, mtime, extractor FROM sources WHERE book = ?").get(book) as {
     size: number;
     mtime: number;
+    extractor: number | null;
   } | null;
-  return row !== null && row.size === st.size && row.mtime === st.mtimeMs;
+  return (
+    row !== null &&
+    row.size === st.size &&
+    row.mtime === st.mtimeMs &&
+    row.extractor === EXTRACTOR_VERSION
+  );
 }
 
 export function markBuilt(db: Database, book: string, path: string): void {
   const st = statSync(path);
   db.query(
-    `INSERT OR REPLACE INTO sources (book, path, size, mtime, built_at)
-     VALUES (?, ?, ?, ?, ?)`,
-  ).run(book, path, st.size, st.mtimeMs, new Date().toISOString());
+    `INSERT OR REPLACE INTO sources (book, path, size, mtime, built_at, extractor)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(book, path, st.size, st.mtimeMs, new Date().toISOString(), EXTRACTOR_VERSION);
 }
 
 /** Full-text search across all indexed pages. */

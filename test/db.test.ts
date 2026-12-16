@@ -69,3 +69,17 @@ test("spell lookup: exact wins, then substring, else null", () => {
   expect(findSpellRow(db, "ember")?.name).toBe("Emberburst");
   expect(findSpellRow(db, "no such spell")).toBeNull();
 });
+
+test("migrate adds the extractor column to an index built before it existed", () => {
+  const db = new Database(":memory:");
+  db.run(`CREATE TABLE sources (
+    book TEXT PRIMARY KEY, path TEXT NOT NULL, size INTEGER, mtime REAL, built_at TEXT
+  )`);
+  db.run("INSERT INTO sources (book, path, size, mtime) VALUES ('players', 'x.pdf', 1, 1)");
+  migrate(db);
+  migrate(db); // idempotent
+  const row = db.query("SELECT extractor FROM sources WHERE book = 'players'").get() as {
+    extractor: number | null;
+  };
+  expect(row.extractor).toBeNull(); // so isFresh treats the old index as stale
+});

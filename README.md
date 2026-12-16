@@ -196,6 +196,10 @@ keyed wilderness entry.
 Roadmap: kindred/class trait names into `dw new`; reflow two-column monster pages
 for fuller Hoard/special coverage; `treasure`.
 
+## Contributing
+
+Bug fixes are welcome. Features start as an issue. See `CONTRIBUTING.md`.
+
 ## License
 
 Code: MIT (see `LICENSE`). Game data is yours and not covered here.

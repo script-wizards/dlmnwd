@@ -67,9 +67,16 @@ function spellHeaderAt(lines: string[], i: number): { name: string; bodyStart: n
   if (!first) return null;
   const parts = [first];
   let j = i + 1;
-  while (j < lines.length && asHeader(lines[j]) && !/Duration:/.test(lines[j])) {
-    parts.push(asHeader(lines[j]) as string);
-    j++;
+  while (j < lines.length) {
+    // A taller heading face can push the wrapped part down a line or two. Past
+    // a blank, only a lone overflow word joins: a longer caps line is its own
+    // header (a section title above a spell stays apart from it).
+    let k = j;
+    while (k < j + 2 && k < lines.length && lines[k].trim() === "") k++;
+    const part = k < lines.length && !/Duration:/.test(lines[k]) ? asHeader(lines[k]) : null;
+    if (!part || (k > j && part.includes(" "))) break;
+    parts.push(part);
+    j = k + 1;
   }
   if (!/Duration:/.test(lines.slice(j, j + 4).join("\n"))) return null;
   return { name: titleCase(parts.join(" ")), bodyStart: j };

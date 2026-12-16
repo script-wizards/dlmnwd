@@ -8,12 +8,15 @@
 // Same x always maps to the same column, so vertical table alignment is preserved
 // exactly — which is the property the parsers actually depend on.
 
+import { bodySize, upcaseHeadingRuns } from "./headings.ts";
+
 interface TextItem {
   str: string;
   x: number;
   y: number;
   width: number; // advance width of the whole str, in PDF user units
   height: number; // font size, in PDF user units
+  heading?: boolean; // set at section-heading size (see headings.ts)
 }
 
 /** Median of a numeric array (returns 0 for empty input). */
@@ -52,6 +55,7 @@ export function layoutPage(items: TextItem[]): string {
       line.sort((a, b) => a.x - b.x);
       let out = "";
       let prevEndX = minX; // x where the previous item's glyphs ended
+      let prevHeading = false;
       for (const it of line) {
         // The absolute column this item belongs in (preserves table alignment)…
         const col = Math.max(0, Math.round((it.x - minX) / pitch));
@@ -63,12 +67,19 @@ export function layoutPage(items: TextItem[]): string {
           out = " ".repeat(col) + it.str;
         } else if (gap <= 0) {
           out += it.str; // adjoining glyphs: no separator
+        } else if (prevHeading && it.heading && gap < 2) {
+          // A heading split into several runs: its wide glyphs cover more
+          // columns than it has characters, so column catch-up would pad the
+          // space between its words.
+          out += (out.endsWith(" ") ? "" : " ") + it.str;
         } else {
           // Honour the larger of the measured gap and the absolute column, so a
           // real column boundary still lands where the header expects it.
           out += " ".repeat(Math.max(gap, col - out.length, 1)) + it.str;
         }
         prevEndX = it.x + it.width;
+        // A bare space run (pdf.js emits them unsized) doesn't end a heading.
+        if (it.str.trim()) prevHeading = it.heading === true;
       }
       return out.replace(/\s+$/, "");
     })
@@ -89,7 +100,7 @@ export async function extractPagesEmulated(bytes: Uint8Array): Promise<string[]>
   });
   const doc = await task.promise;
 
-  const pages: string[] = [];
+  const pageItems: TextItem[][] = [];
   // Sequential (not Promise.all) so each page is cleaned up before the next —
   // keeps peak memory bounded when a large PDF is loaded in the browser.
   // oxlint-disable no-await-in-loop
@@ -107,10 +118,13 @@ export async function extractPagesEmulated(bytes: Uint8Array): Promise<string[]>
         width: i.width,
         height: i.height || Math.abs(i.transform[3]),
       }));
-    pages.push(layoutPage(items));
+    pageItems.push(items);
     page.cleanup();
   }
   // oxlint-enable no-await-in-loop
   await task.destroy();
-  return pages;
+
+  // Headings are sized against the whole book's body text (see headings.ts).
+  const body = bodySize(pageItems.flat().map((it) => ({ text: it.str, size: it.height })));
+  return pageItems.map((items) => layoutPage(upcaseHeadingRuns(items, body)));
 }

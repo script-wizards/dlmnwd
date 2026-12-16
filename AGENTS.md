@@ -84,6 +84,13 @@ There are two producers of that fixed-width text, both feeding the _same_ parser
   layout. This is what lets the web app parse a PDF entirely client-side with the same
   parsers, so the book never leaves the machine.
 
+Both producers also uppercase text set at section-heading size (`src/pdf/headings.ts`).
+Player's Book builds before Dec 2024 draw headings in a small-caps face whose text layer
+has arbitrary case, and the parsers find headings by their capitals. The emulator reads
+sizes from pdf.js; the CLI reads word heights from `pdftotext -bbox-layout`. Bump
+`EXTRACTOR_VERSION` in `extract.ts` whenever extraction output changes, so cached text
+and built indexes rebuild. Test parser changes against several book builds, not just one.
+
 Because the browser path shares the parsers, **`src/pdf/columns.ts` is pure (no Node
 APIs)** and runs unchanged in the browser. Do not introduce Node-only APIs there or in
 `src/parse/*` if the code is meant to run in the web build. The only Node-specific PDF

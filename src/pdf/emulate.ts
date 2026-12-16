@@ -29,7 +29,16 @@ function median(xs: number[]): number {
 
 /** Render one page's positioned items into a fixed-width text block. */
 export function layoutPage(items: TextItem[]): string {
-  const real = items.filter((it) => it.str.length > 0 && it.width > 0);
+  // Some text is drawn twice at the same spot (an outline or shadow effect).
+  // pdftotext keeps one copy; a second would run across the column gutter.
+  const drawn = new Set<string>();
+  const real = items.filter((it) => {
+    if (it.str.length === 0 || it.width <= 0) return false;
+    const key = `${it.str}@${it.x.toFixed(1)},${it.y.toFixed(1)}`;
+    if (drawn.has(key)) return false;
+    drawn.add(key);
+    return true;
+  });
   if (real.length === 0) return "";
 
   // Character pitch: median per-glyph advance across the page. Too small and a

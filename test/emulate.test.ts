@@ -70,3 +70,8 @@ test("joins a heading split into runs with single spaces", () => {
   ]);
   expect(out.split("\n")[0]).toBe("FEND LAMP");
 });
+
+test("keeps one copy of text drawn twice at the same spot", () => {
+  const out = layoutPage([item("Twice drawn", 0, 100), item("Twice drawn", 0, 100)]);
+  expect(out).toBe("Twice drawn");
+});

@@ -106,3 +106,31 @@ test("merges a spell name that wraps onto a second all-caps line", () => {
   expect(spells[0].duration).toBe("2d6 Rounds");
   expect(spells[0].body).toContain("Invented rune effect.");
 });
+
+test("a wrapped name pushed down past blank lines stays one spell", () => {
+  // A taller heading face leaves blank rows between a name and its wrapped part.
+  const page = [
+    "Rank 2 Arcane Spells",
+    "SHELTER FROM TESTING",
+    "",
+    "",
+    "MISHAPS",
+    "Duration: 1 Turn",
+    "Range: Self",
+    "An invented ward against test mishaps.",
+  ].join("\n");
+  expect(parseSpells([page]).map((s) => s.name)).toEqual(["Shelter from Testing Mishaps"]);
+});
+
+test("a section title above a spell, past a blank, stays apart from it", () => {
+  const page = [
+    "Rank 1 Arcane Spells",
+    "INVENTED SECTION",
+    "",
+    "TEST WARD",
+    "Duration: 1 Turn",
+    "Range: Self",
+    "Ward body.",
+  ].join("\n");
+  expect(parseSpells([page]).map((s) => s.name)).toContain("Test Ward");
+});

@@ -23,13 +23,13 @@ const namesPage = [
   ]),
   at([
     [20, "1"],
-    [25, "Boots"],
-    [44, "Bobblewhisk"],
+    [25, "Testpaw"],
+    [44, "Fizzletest"],
   ]),
   at([
     [20, "2"],
-    [25, "Fripple"],
-    [44, "Cottonsocks"],
+    [25, "Purrlington"],
+    [44, "Mittentest"],
   ]),
   at([[20, "3"]]), // roll number; its values were pushed onto the next lines
   at([[25, "Felix"]]),
@@ -109,14 +109,14 @@ const bleedPage = [
   ]),
   at([
     [20, "1"],
-    [25, "Boots"],
-    [44, "Bobblewhisk"],
+    [25, "Testpaw"],
+    [44, "Fizzletest"],
   ]),
   at([
     [0, "Prose bleeds to col"], // 19 chars: reaches one past the table's start cut
     [20, "2"],
-    [25, "Cane"],
-    [44, "Cobble"],
+    [25, "Sprocket"],
+    [44, "Zephyrine"],
   ]),
   at([
     [20, "3"],
@@ -130,8 +130,8 @@ test("recovers a names row whose facing prose bleeds past the table edge", () =>
     [bleedPage],
     [{ id: "bleedkin", name: "Bleedkin", kindredType: "Mortal" }],
   );
-  expect(k.nameRows).toContainEqual(["Boots", "Bobblewhisk"]);
-  expect(k.nameRows).toContainEqual(["Cane", "Cobble"]); // would be lost without the strip
+  expect(k.nameRows).toContainEqual(["Testpaw", "Fizzletest"]);
+  expect(k.nameRows).toContainEqual(["Sprocket", "Zephyrine"]); // would be lost without the strip
   expect(k.nameRows).toContainEqual(["Felix", "Fang"]);
   expect(k.nameRows.length).toBe(3);
 });
@@ -188,7 +188,7 @@ test("parses languages, names, scattered rows, and persona", () => {
   expect(k.id).toBe("testkin");
   expect(k.nativeLanguages).toEqual(["Sample-Tongue", "Bramblespeak"]);
   expect(k.nameColumns).toEqual(["First Name", "Surname"]);
-  expect(k.nameRows).toContainEqual(["Boots", "Bobblewhisk"]);
+  expect(k.nameRows).toContainEqual(["Testpaw", "Fizzletest"]);
   expect(k.nameRows).toContainEqual(["Felix", "Fang"]); // reassembled from scattered lines
   expect(k.nameRows.length).toBe(3);
   expect(k.persona.demeanour).toEqual(["Sly", "Bold"]);
